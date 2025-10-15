@@ -1,4 +1,4 @@
-import { type ComponentProps, type ComponentType, type ReactNode, useContext, useState } from 'react'
+import { type ComponentProps, type ComponentType, type ReactNode, useContext, useEffect, useState } from 'react'
 import { DelayDefaultPropsContext } from './contexts/DefaultPropsContexts'
 import { useTimeout } from './hooks/useTimeout'
 import { Message_Delay_ms_prop_should_be_greater_than_or_equal_to_0, SuspensiveError } from './models/SuspensiveError'
@@ -32,6 +32,12 @@ export const Delay = Object.assign(
     const ms = props.ms ?? defaultProps.ms ?? 0
 
     const [isDelayed, setIsDelayed] = useState(ms <= 0)
+
+    useEffect(() => {
+      // eslint-disable-next-line @eslint-react/hooks-extra/no-direct-set-state-in-use-effect
+      setIsDelayed(ms <= 0)
+    }, [ms])
+
     useTimeout(() => setIsDelayed(true), ms)
 
     if (typeof props.children === 'function') {

@@ -24,6 +24,33 @@ describe('<Delay/>', () => {
     expect(screen.queryByText(TEXT)).toBeInTheDocument()
   })
 
+  it('should rerender with new props', async () => {
+    const { rerender } = render(
+      <Delay ms={0} fallback={<>fallback</>}>
+        {TEXT}
+      </Delay>
+    )
+
+    expect(screen.queryByText('fallback')).not.toBeInTheDocument()
+    expect(screen.queryByText(TEXT)).toBeInTheDocument()
+
+    rerender(
+      <Delay ms={100} fallback={<>fallback</>}>
+        {TEXT}
+      </Delay>
+    )
+
+    await act(() => vi.advanceTimersByTime(50))
+
+    expect(screen.queryByText('fallback')).toBeInTheDocument()
+    expect(screen.queryByText(TEXT)).not.toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTime(50))
+
+    expect(screen.queryByText(TEXT)).toBeInTheDocument()
+    expect(screen.queryByText('fallback')).not.toBeInTheDocument()
+  })
+
   it('should accept 0 for ms prop', () => {
     render(<Delay ms={0}>{TEXT}</Delay>)
 
